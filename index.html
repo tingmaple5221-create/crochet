@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="鉤織本">
+<meta name="theme-color" content="#fbf6ef">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>鉤織本</title>
+<style>
+:root{--bg:#fbf6ef;--card:#fff;--ink:#4a3f3a;--mut:#9b8d85;--pri:#e8836b;--pri2:#fde6df;--ok:#7fa88f;--line:#eadfd3}
+@media(prefers-color-scheme:dark){:root{--bg:#231f1d;--card:#2f2a27;--ink:#f1e8e0;--mut:#a89b92;--pri2:#4a2f28;--line:#433b36}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px)}
+main,.tabs,.chbar,#rows,#list{max-width:640px;margin:0 auto;padding:0 12px}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.top h1{font-size:20px;margin:0}.tt{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tot{font-size:13px;color:var(--mut)}
+input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+input:focus{outline:2px solid var(--pri);border-color:transparent}
+button{font:inherit;color:var(--ink);cursor:pointer}
+.wname{flex:1;font-weight:600}
+.ic{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0;flex:none}
+.ic svg,.tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.big{display:block;width:calc(100% - 0px);margin:14px 0;padding:14px;border:0;border-radius:14px;background:var(--pri);color:#fff;font-weight:600;font-size:17px}
+.card{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.ct{flex:1;min-width:0}.ct small{display:block;color:var(--mut)}.acts{display:flex;gap:6px}
+.empty{text-align:center;color:var(--mut);margin-top:40px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:6px}
+.tab{flex:none;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 14px}
+.tab.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.chbar{display:flex;gap:8px;margin:6px auto}.cname{flex:1}
+.row{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin:8px 0;position:relative}
+.row.mk{border-color:var(--pri)}
+.row.drag{opacity:.5;transform:scale(.97)}
+.row.ins-b::before,.row.ins-a::after{content:"";position:absolute;left:8px;right:8px;height:4px;border-radius:2px;background:var(--pri)}
+.row.ins-b::before{top:-7px}.row.ins-a::after{bottom:-7px}
+.rl{width:44px;flex:none;text-align:center;font-weight:700;color:var(--pri);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;padding:6px 0}
+.rl svg{width:14px;height:14px;display:block;margin:0 auto;fill:none;stroke:var(--pri);stroke-width:2.2}
+.rb{flex:1;display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.rb .lead{width:64px}.rb .cnt{width:64px}.rb .txt{flex:1;min-width:90px}.rb input:only-child{flex:1}
+.chip{align-self:center;background:var(--pri2);color:var(--pri);border-radius:8px;padding:4px 8px;font-size:13px;font-weight:600}
+.tools{display:flex;flex-direction:column;gap:4px}
+.tools button{width:30px;height:26px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0;font-size:12px;display:grid;place-items:center}
+.tools .on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tools svg{width:15px;height:15px}
+.hint{text-align:center;color:var(--mut);font-size:13px}
+#modal{position:fixed;inset:0;background:#0006;display:grid;place-items:center;z-index:20;padding:20px}
+#modal[hidden]{display:none}
+.box{background:var(--card);border-radius:18px;padding:20px;max-width:340px;width:100%}
+.box h3{margin:0 0 6px}.btns{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.btns button{padding:11px;border-radius:12px;border:0;background:var(--pri);color:#fff;font-weight:600}
+.btns .ghost{background:var(--pri2);color:var(--pri)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);transform:translateX(-50%);background:#000c;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:.3s;pointer-events:none}
+#toast.on{opacity:1}
+.cr{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0}
+.cr.act{border-color:var(--pri);background:var(--pri2)}.cr.done .rl2{color:var(--ok)}
+.rl2{font-weight:700;color:var(--pri);width:40px;flex:none}.cb{flex:1;min-width:0;word-break:break-all}.cb small{color:var(--mut)}
+.cr svg{width:18px;height:18px;fill:none;stroke:var(--pri);stroke-width:2;flex:none}.cr .ok{stroke:var(--ok)}
+.rt{font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px}
+#dock{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 14px calc(env(safe-area-inset-bottom) + 12px);z-index:6}
+#dock:empty{display:none}
+.dk{max-width:640px;margin:auto}.dk .t{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center}
+.dk .d{text-align:center;font-size:14px;color:var(--mut);word-break:break-all}.dk .rm{color:var(--pri);font-weight:600}
+.dk .b{display:flex;gap:10px;margin-top:8px}.dk .b button{flex:1;padding:12px;border:0;border-radius:12px;font-weight:600;background:var(--pri2);color:var(--pri)}
+.dk .b .go{background:var(--pri);color:#fff}
+</style></head><body>
+<div id="app"></div><div id="modal" hidden></div><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=ms=>{let s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);s%=60;return[h,m,s].map(n=>String(n).padStart(2,'0')).join(':')};
+const ic=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
+const I={pen:ic('<path d="M4 20l4-1 11-11-3-3L5 16z"/>'),play:ic('<path d="M7 4l13 8-13 8z"/>'),trash:ic('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),copy:ic('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),clip:ic('<path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7"/>'),back:ic('<path d="M15 5l-7 7 7 7"/>'),check:ic('<path d="M5 12l5 5 9-10"/>')};
+const I_ok=I.check.replace('<svg','<svg class="ok"');
+let S=[];try{S=JSON.parse(localStorage.getItem('crochet')||'[]')}catch(e){}
+S.forEach(w=>{w.times=w.times||{};w.done=w.done||{}});
+const save=()=>{try{localStorage.setItem('crochet',JSON.stringify(S))}catch(e){}};
+let view='home',cur=null,chIdx=0;
+const newRow=o=>({id:uid(),lead:'',text:'',count:'',join:false,mark:false,...o});
+const newCh=n=>({id:uid(),name:n,rows:[newRow()]});
+const rowsOf=w=>w.chapters.reduce((a,c)=>a+c.rows.length-1,0);
+const totalOf=w=>w.chapters.flatMap(c=>c.rows).reduce((a,r)=>a+(w.times[r.id]||0),0);
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+function modal(h,btns){const m=$('#modal');m.innerHTML=`<div class="box">${h}<div class="btns">${btns.map((b,i)=>`<button data-b="${i}" class="${b[2]||''}">${b[0]}</button>`).join('')}</div></div>`;m.hidden=false;m.onclick=e=>{const b=e.target.closest('[data-b]');if(b){m.hidden=true;const f=btns[b.dataset.b][1];f&&f()}}}
+
+/* ---- 針數檢查：V/inc/加=+1，A/dec/減=-1，支援 (X,V)*6 與 X6 ---- */
+function delta(s){s=(s||'').replace(/（/g,'(').replace(/）/g,')').replace(/，|、/g,',').replace(/×/g,'*');
+ const g=/\(([^()]*)\)(?:\s*[*]\s*|[xX]\s*|\s*)?(\d+)?/;let k=0;
+ while(g.test(s)&&k++<50)s=s.replace(g,(m,a,n)=>Array(+n||1).fill(a).join(',')+',');
+ let d=0;s.split(/[,\s]+/).filter(Boolean).forEach(t=>{const m=t.match(/^([^\d*]+?)\*?(\d+)?$/);if(!m)return;const n=+m[2]||1,w=m[1].toLowerCase();
+  if(['v','inc','加'].includes(w))d+=n;else if(['a','dec','減','减'].includes(w))d-=n});return d}
+function check(ch,i){const r=ch.rows[i];if(i===0||r.join||r.count===''||!r.text.trim())return null;
+ let p=null;for(let j=i-1;j>=0;j--)if(ch.rows[j].count!==''){p=+ch.rows[j].count;break}
+ if(p===null)return null;const e=p+delta(r.text);
+ return e!==+r.count?`R${i} 填寫了 ${r.count} 針，但依照針法（前一排 ${p} 針）應為 ${e} 針。`:null}
+const cleanup=ch=>{while(ch.rows.length>1){const r=ch.rows[ch.rows.length-1];if(!r.text.trim()&&r.count==='')ch.rows.pop();else break}};
+
+/* ---- 首頁 ---- */
+function home(){view='home';app.innerHTML=`<header class="top"><h1>🧶 鉤織本</h1></header><main>
+<button class="big" data-a="new">＋ 新增圖解</button>
+${S.map(w=>`<div class="card"><div class="ct"><b>${esc(w.name)}</b><small>${w.chapters.length} 章節・${rowsOf(w)} 排・耗時 ${fmt(totalOf(w))}</small></div>
+<div class="acts"><button class="ic" data-a="edit" data-id="${w.id}" title="修改">${I.pen}</button><button class="ic pri" data-a="play" data-id="${w.id}" title="開始鉤織">${I.play}</button><button class="ic" data-a="delw" data-id="${w.id}">${I.trash}</button></div></div>`).join('')||'<p class="empty">還沒有圖解，點上方新增吧</p>'}</main>`}
+
+/* ---- 編輯頁 ---- */
+function editor(){view='edit';const w=cur,ch=w.chapters[chIdx];
+ app.innerHTML=`<header class="top"><button class="ic" data-a="back">${I.back}</button><input class="wname" data-f="wname" value="${esc(w.name)}" placeholder="作品名稱"><button class="ic pri" data-a="save">${I.check}</button></header>
+ <div class="tabs">${w.chapters.map((c,i)=>`<button class="tab ${i==chIdx?'on':''}" data-a="tab" data-i="${i}">${esc(c.name)}</button>`).join('')}<button class="tab" data-a="addch">＋ 章節</button></div>
+ <div class="chbar"><input class="cname" data-f="cname" value="${esc(ch.name)}"><button class="ic" data-a="delch">${I.trash}</button></div>
+ <div id="rows"></div><p class="hint">長按排數（R1、R2…）可拖曳換位置</p>`;renderRows()}
+function rowHtml(r,i){let b;
+ if(i===0)b=`<input data-f="count" inputmode="numeric" placeholder="起針數" value="${esc(r.count)}"><input data-f="text" placeholder="起針方式（如：魔術環）" value="${esc(r.text)}">`;
+ else b=`${r.join?'<span class="chip">縫合</span>':`<input class="lead" data-f="lead" inputmode="numeric" placeholder="起立" value="${esc(r.lead)}">`}<input class="txt" data-f="text" placeholder="${r.join?'縫合內容':'針法，如 (X,V)*6'}" value="${esc(r.text)}"><input class="cnt" data-f="count" inputmode="numeric" placeholder="針數" value="${esc(r.count)}">`;
+ return`<div class="row ${r.mark?'mk':''}" data-i="${i}"><div class="rl">R${i}${r.mark?I.clip:''}</div><div class="rb">${b}</div>${i?`<div class="tools"><button data-a="cp" title="複製上一排">${I.copy}</button><button data-a="join" class="${r.join?'on':''}" title="縫合">縫</button><button data-a="mark" class="${r.mark?'on':''}" title="記號扣">${I.clip}</button><button data-a="rm">${I.trash}</button></div>`:''}</div>`}
+function renderRows(fi,field){const ch=cur.chapters[chIdx];$('#rows').innerHTML=ch.rows.map(rowHtml).join('');
+ if(fi!=null){const r=$(`.row[data-i="${fi}"]`);const el=(field&&r.querySelector(`[data-f="${field}"]`))||r.querySelector('input');el&&el.focus({preventScroll:false});r.scrollIntoView({block:'center',behavior:'smooth'})}}
+function commit(i){const ch=cur.chapters[chIdx],r=ch.rows[i];
+ const go=()=>{if(i<ch.rows.length-1){const n=$(`.row[data-i="${i+1}"] input`);n&&n.focus();return}
+  if(i>0&&!r.join&&!r.text.trim()&&r.count==='')return;
+  if(ch.rows.length>150){modal('<h3>已達上限</h3><p>一個章節最多 150 排。</p>',[['好']]);return}
+  ch.rows.push(newRow());save();renderRows(i+1)};
+ const err=check(ch,i);err?modal(`<h3>⚠️ 針數有誤</h3><p>${err}</p>`,[['返回修改',()=>{const e=$(`.row[data-i="${i}"] [data-f="count"]`);e&&e.focus()}],['仍然保留',go,'ghost']]):go()}
+function dup(rev){const c=cur.chapters[chIdx],rows=c.rows.map(r=>({...r,id:uid()}));
+ if(rev){const[a,...b]=rows;rows.splice(0,rows.length,a,...b.reverse())}
+ cur.chapters.splice(chIdx+1,0,{id:uid(),name:c.name+(rev?'（倒置）':'（複製）'),rows});chIdx++;save();editor();
+ toast(rev?'已倒置，請確認增減針與針數':'已複製，可直接修改')}
+
+/* ---- 鉤織頁 ---- */
+let T={rowId:null,running:false,last:0,session:0};
+const findRow=id=>{for(const c of cur.chapters){const k=c.rows.findIndex(r=>r.id===id);if(k>=0)return{c,k,r:c.rows[k]}}};
+function flush(){if(!T.running||!T.rowId)return;const n=Date.now(),d=n-T.last;T.last=n;
+ if(d>120000){T.running=false;T.session=0;toast('偵測到離開畫面，已自動暫停');return}
+ cur.times[T.rowId]=(cur.times[T.rowId]||0)+d;T.session+=d;save()}
+function crochet(){view='cro';const w=cur,ch=w.chapters[chIdx];
+ app.innerHTML=`<header class="top"><button class="ic" data-a="cback">${I.back}</button><b class="tt">${esc(w.name)}</b><span class="tot">總耗時 <b id="tot">${fmt(totalOf(w))}</b></span></header>
+ <div class="tabs">${w.chapters.map((c,i)=>`<button class="tab ${i==chIdx?'on':''}" data-a="ctab" data-i="${i}">${esc(c.name)}</button>`).join('')}</div>
+ <div id="list" style="padding-bottom:190px">${ch.rows.map((r,i)=>`<div class="cr ${T.rowId===r.id?'act':''} ${w.done[r.id]?'done':''}" data-a="pick" data-id="${r.id}"><div class="rl2">R${i}</div><div class="cb">${r.join?'【縫合】':r.lead?`起立 ${r.lead}　`:''}${esc(r.text)}<br><small>${r.count?r.count+' 針':''}</small></div>${r.mark?I.clip:''}<span class="rt" data-t="${r.id}">${fmt(w.times[r.id]||0)}</span>${w.done[r.id]?I_ok:''}</div>`).join('')}</div><div id="dock"></div>`;dock()}
+function dock(){const d=$('#dock');if(!d)return;if(!T.rowId){d.innerHTML='';return}
+ const f=findRow(T.rowId);if(!f){d.innerHTML='';return}const{c,k,r}=f;
+ d.innerHTML=`<div class="dk"><div class="d"><b>${esc(c.name)} R${k}</b>　${r.join?'縫合 ':r.lead?`起立 ${r.lead}　`:''}${esc(r.text)} ${r.count?`(${r.count})`:''}</div>${r.mark?`<div class="d rm">📎 這排記得加記號扣</div>`:''}
+ <div class="t" id="cur">${fmt(cur.times[r.id]||0)}</div><div class="b"><button data-a="pause">${T.running?'⏸ 暫停':'▶ 繼續'}</button><button class="go" data-a="finish">✓ 本排完成</button></div></div>`}
+function upd(){const t=$('#tot');if(!t)return;t.textContent=fmt(totalOf(cur));if(T.rowId){const v=fmt(cur.times[T.rowId]||0),a=$('#cur'),b=$(`[data-t="${T.rowId}"]`);a&&(a.textContent=v);b&&(b.textContent=v)}}
+function pick(id){if(T.rowId===id){if(!T.running){T.running=true;T.last=Date.now()}}else{flush();T.session=T.running?T.session:0;T.rowId=id;T.running=true;T.last=Date.now()}crochet()}
+function finish(){flush();const id=T.rowId,{c,k}=findRow(id);cur.done[id]=true;
+ if(c.rows[k+1]){T.rowId=c.rows[k+1].id;T.running=true;T.last=Date.now()}else{T.running=false;T.rowId=null;T.session=0;modal(`<h3>🎉 ${esc(c.name)} 完成！</h3><p>辛苦了，這個章節耗時 ${fmt(c.rows.reduce((a,r)=>a+(cur.times[r.id]||0),0))}。</p>`,[['好'] ])}
+ save();crochet();const n=$('.cr.act');n&&n.scrollIntoView({block:'center',behavior:'smooth'})}
+function leaveCro(){flush();T={rowId:null,running:false,last:0,session:0};save();home()}
+setInterval(()=>{if(view!=='cro'||!T.running)return;flush();upd();
+ if(T.running&&T.session>=7200000){T.running=false;T.session=0;dock();modal('<h3>☕ 該休息囉</h3><p>你已經連續鉤織超過 2 小時，請起來活動手腕、肩頸，也讓眼睛休息一下。</p>',[['休息一下'],['繼續鉤織',()=>{T.running=true;T.last=Date.now();dock()},'ghost']])}},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&view==='cro')flush()});
+
+/* ---- 事件 ---- */
+app.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;if(!f)return;const ch=cur.chapters[chIdx];
+ if(f==='wname')cur.name=t.value;else if(f==='cname'){ch.name=t.value;const b=$('.tab.on');b&&(b.textContent=t.value)}
+ else{const r=ch.rows[+t.closest('.row').dataset.i];r[f]=t.value}save()});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||view!=='edit'||!e.target.matches('.row input'))return;e.preventDefault();
+ const row=e.target.closest('.row'),ins=[...row.querySelectorAll('input')],k=ins.indexOf(e.target);
+ k<ins.length-1?ins[k+1].focus():commit(+row.dataset.i)});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,ch=cur&&cur.chapters[chIdx],row=b.closest('.row'),i=row?+row.dataset.i:0;
+ if(a==='new'){cur={id:uid(),name:'未命名圖解',chapters:[newCh('章節一')],times:{},done:{}};S.unshift(cur);chIdx=0;save();editor()}
+ else if(a==='edit'){cur=S.find(w=>w.id===id);chIdx=0;editor()}
+ else if(a==='play'){cur=S.find(w=>w.id===id);chIdx=0;crochet()}
+ else if(a==='delw')modal('<h3>刪除圖解？</h3><p>刪除後無法復原。</p>',[['刪除',()=>{S=S.filter(w=>w.id!==id);save();home()}],['取消',null,'ghost']]);
+ else if(a==='back'){cur.chapters.forEach(cleanup);save();home()}
+ else if(a==='save'){cur.chapters.forEach(cleanup);save();const errs=[];cur.chapters.forEach(c=>c.rows.forEach((r,k)=>{const m=check(c,k);m&&errs.push(`${c.name}：${m}`)}));
+  errs.length?modal(`<h3>⚠️ 針數有誤</h3><p>${errs.slice(0,6).map(esc).join('<br>')}</p>`,[['返回修改'],['仍然儲存',()=>{toast('已儲存');home()},'ghost']]):(toast('已儲存 ✓'),editor())}
+ else if(a==='tab'){chIdx=+b.dataset.i;editor()}
+ else if(a==='addch')modal(`<h3>新增章節</h3>`,[['空白章節',()=>{cur.chapters.push(newCh('章節'+(cur.chapters.length+1)));chIdx=cur.chapters.length-1;save();editor()}],[`複製「${esc(ch.name)}」`,()=>dup(false),'ghost'],[`複製並倒置「${esc(ch.name)}」`,()=>dup(true),'ghost'],['取消',null,'ghost']]);
+ else if(a==='delch'){if(cur.chapters.length<2)return toast('至少保留一個章節');modal(`<h3>刪除「${esc(ch.name)}」？</h3>`,[['刪除',()=>{cur.chapters.splice(chIdx,1);chIdx=Math.max(0,chIdx-1);save();editor()}],['取消',null,'ghost']])}
+ else if(a==='cp'){const p=ch.rows[i-1],r=ch.rows[i];Object.assign(r,{lead:p.lead,text:p.text,count:p.count,join:p.join,mark:p.mark});save();renderRows(i,'count')}
+ else if(a==='join'){const r=ch.rows[i];r.join=!r.join;if(r.join)r.lead='';save();renderRows(i,'text')}
+ else if(a==='mark'){ch.rows[i].mark=!ch.rows[i].mark;save();renderRows()}
+ else if(a==='rm'){modal(`<h3>刪除 R${i}？</h3>`,[['刪除',()=>{ch.rows.splice(i,1);save();renderRows()}],['取消',null,'ghost']])}
+ else if(a==='cback')leaveCro();
+ else if(a==='ctab'){flush();chIdx=+b.dataset.i;crochet()}
+ else if(a==='pick')pick(id);
+ else if(a==='pause'){flush();T.running?(T.running=false,T.session=0):(T.running=true,T.last=Date.now());dock()}
+ else if(a==='finish')finish()});
+
+/* ---- 長按拖曳排序 ---- */
+let dg=null,pt=null;
+document.addEventListener('pointerdown',e=>{const l=e.target.closest('.rl');if(!l||view!=='edit')return;const row=l.closest('.row'),i=+row.dataset.i;if(!i)return;
+ pt=setTimeout(()=>{dg={i,row,to:null,after:false};row.classList.add('drag');navigator.vibrate&&navigator.vibrate(20)},350)});
+document.addEventListener('pointermove',e=>{if(!dg)return;document.querySelectorAll('.ins-a,.ins-b').forEach(x=>x.classList.remove('ins-a','ins-b'));dg.to=null;
+ const el=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains('row')&&x!==dg.row);
+ if(el){const r=el.getBoundingClientRect(),ti=+el.dataset.i;dg.to=ti;dg.after=e.clientY>r.top+r.height/2||ti===0;el.classList.add(dg.after?'ins-a':'ins-b')}
+ if(e.clientY<90)scrollBy(0,-12);else if(e.clientY>innerHeight-90)scrollBy(0,12)});
+const endDrag=()=>{clearTimeout(pt);if(!dg)return;const d=dg;dg=null;
+ if(d.to!=null){const rows=cur.chapters[chIdx].rows,[m]=rows.splice(d.i,1),t=d.to>d.i?d.to-1:d.to;rows.splice(d.after?t+1:t,0,m);save();toast('已移動，排數已重新編號')}
+ renderRows()};
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.rl'))e.preventDefault()});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+home();
+</script></body></html>
